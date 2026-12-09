@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบเกมและจัดการ ADMIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090714;
+      --purple-main: #8b5cf6;
+      --purple-bright: #c084fc;
+      --indigo-main: #4f46e5;
+      --glass-bg: rgba(18, 14, 36, 0.80);
+      --glass-border: rgba(192, 132, 252, 0.28);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --custom-bg-url: url("https://t4.ftcdn.net/jpg/08/14/54/47/360_F_814544778_ptfBgf3ULDF4yG234RMkf5dAGQwQjlDD.jpg");
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Prompt", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(79, 70, 229, 0.28), transparent 45%),
+        linear-gradient(135deg, rgba(9, 7, 20, 0.82), rgba(24, 12, 52, 0.88)),
+        var(--custom-bg-url);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text-main);
+    }
+
+    .bg-switcher {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 100;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .bg-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(192, 132, 252, 0.38);
+      background: rgba(15, 11, 31, 0.88);
+      backdrop-filter: blur(12px);
+      color: #e9d5ff;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .bg-btn:hover {
+      background: rgba(139, 92, 246, 0.35);
+      border-color: var(--purple-bright);
+    }
+
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 880px;
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      border-radius: 24px;
+      overflow: hidden;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .brand-panel {
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(160deg, rgba(124, 58, 237, 0.34), rgba(30, 27, 75, 0.72));
+      border-right: 1px solid rgba(192, 132, 252, 0.18);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--purple-bright);
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #a855f7;
+      box-shadow: 0 0 10px #c084fc;
+    }
+
+    .brand-title {
+      margin: 22px 0 10px;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.25;
+      background: linear-gradient(90deg, #ffffff, #e9d5ff, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 26px 0 0;
+      display: grid;
+      gap: 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    .feature-list li {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(15, 11, 30, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .brand-footer {
+      margin-top: 24px;
+      font-size: 12px;
+      color: rgba(226, 232, 240, 0.65);
+    }
+
+    .form-panel {
+      padding: 34px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 5px;
+      border-radius: 14px;
+      background: rgba(10, 8, 22, 0.75);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 9px 12px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #9333ea, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.38);
+    }
+
+    .form-title {
+      margin: 0 0 4px;
+      font-size: 21px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .form-subtitle {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #e9d5ff;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 44px 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      background: rgba(10, 8, 22, 0.78);
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input.no-toggle {
+      padding-right: 14px;
+    }
+
+    input::placeholder {
+      color: rgba(148, 163, 184, 0.6);
+    }
+
+    input:focus {
+      border-color: var(--purple-bright);
+      background: rgba(15, 11, 33, 0.95);
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.22);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 8px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .toggle-pass:hover {
+      color: var(--purple-bright);
+      background: rgba(139, 92, 246, 0.14);
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #9333ea 0%, #6366f1 55%, #8b5cf6 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(124, 58, 237, 0.42);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(139, 92, 246, 0.55);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .status.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+
+    .status.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #bbf7d0;
+    }
+
+    .portal-app {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .top-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 28px;
+      background: rgba(13, 10, 28, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(192, 132, 252, 0.22);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .nav-brand {
+      font-size: 17px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ffffff, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-item {
+      padding: 8px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:hover {
+      color: #ffffff;
+      background: rgba(139, 92, 246, 0.16);
+    }
+
+    .nav-item.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.45), rgba(99, 102, 241, 0.45));
+      border-color: rgba(192, 132, 252, 0.45);
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.28);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      font-size: 13px;
+      color: #e9d5ff;
+    }
+
+    .btn-logout {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .main-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+    }
+
+    .page-view {
+      display: none;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    .blank-workspace {
+      min-height: calc(100vh - 170px);
+      border-radius: 22px;
+      background: rgba(18, 14, 36, 0.55);
+      backdrop-filter: blur(14px);
+      border: 1px dashed rgba(192, 132, 252, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+    }
+
+    .blank-workspace h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      color: #e9d5ff;
+      font-weight: 600;
+    }
+
+    .blank-workspace p {
+      margin: 0;
+      font-size: 14px;
+      color: rgba(203, 213, 225, 0.72);
+    }
+
+    @media (max-width: 780px) {
+      .shell {
+        grid-template-columns: 1fr;
+        max-width: 450px;
+      }
+
+      .brand-panel {
+        border-right: none;
+        border-bottom: 1px solid rgba(192, 132, 252, 0.18);
+        padding: 24px;
+      }
+
+      .feature-list,
+      .brand-footer {
+        display: none;
+      }
+
+      .top-navbar {
+        padding: 12px 16px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .nav-left, .nav-right {
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-switcher">
+    <button type="button" class="bg-btn" onclick="changeBgByUrl()">เปลี่ยนพื้นหลัง (URL)</button>
+    <button type="button" class="bg-btn" onclick="document.getElementById('bgFileInput').click()">อัปโหลดรูปพื้นหลัง</button>
+    <button type="button" class="bg-btn" onclick="resetBg()">รีเซ็ตพื้นหลัง</button>
+    <input type="file" id="bgFileInput" accept="image/*" style="display:none" onchange="changeBgByFile(event)" />
+  </div>
+
+  <div id="authSection" class="auth-wrapper">
+    <div class="shell">
+      <div class="brand-panel">
+        <div>
+          <div class="badge"><span class="dot"></span> SYSTEM & ADMIN PORTAL</div>
+          <h1 class="brand-title">ระบบเกมและจัดการ ADMIN</h1>
+          <p class="brand-desc">สมัครบัญชีผู้ใช้งานใหม่ด้วยอีเมลและรหัสผ่าน บันทึกข้อมูลลงระบบจริง</p>
+          <ul class="feature-list">
+            <li>สมัครบัญชีและบันทึกข้อมูลบัญชีลงเซิร์ฟเวอร์จริง</li>
+            <li>จดจำสถานะการเข้าสู่ระบบและพื้นหลังอัตโนมัติ</li>
+            <li>รองรับการขยายหน้าหลักและเมนูแจก UI</li>
+          </ul>
+        </div>
+        <div class="brand-footer">Render Web Service • Persistent Account Store</div>
+      </div>
+
+      <div class="form-panel">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
+          <button type="button" class="tab-btn" id="tabRegister" onclick="switchAuthTab('register')">สมัครบัญชี</button>
+        </div>
+
+        <div id="loginFormWrap">
+          <h2 class="form-title">เข้าสู่ระบบ</h2>
+          <p class="form-subtitle">กรอกชื่อผู้ใช้หรืออีเมล และรหัสผ่านเพื่อเข้าใช้งาน</p>
+
+          <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="input-group">
+              <label for="loginUser">ชื่อผู้ใช้ หรือ อีเมล</label>
+              <div class="input-wrap">
+                <input type="text" id="loginUser" class="no-toggle" placeholder="ชื่อผู้ใช้ หรือ อีเมล" autocomplete="username" required />
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="loginPass">รหัสผ่าน</label>
+              <div class="input-wrap">
+                <input type="password" id="loginPass" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required />
+                <button type="button" class="toggle-pass" onclick="togglePass('loginPass', this)">แสดง</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="loginBtn">เข้าสู่ระบบ</button>
+          </form>
+        </div>
+
+        <div id="registerFormWrap" style="display:none;">
+          <h2 class="form-title">สมัครบัญชีใหม่</h2>
+          <p class="form-subtitle">ข้อมูลบัญชีจะถูกบันทึกลงระบบทันที</p>
+
+          <form id="registerForm" onsubmit="handleRegister(event)">
+            <div class="input-group">
+              <label for="regUser">ชื่อผู้ใช้ (Username)</label>
+              <div class="input-wrap">
+                <input type="text" id="regUser" class="no-toggle" placeholder="อย่างน้อย 3 ตัวอักษร" required />
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="regEmail">อีเมล (Email)</label>
+              <div class="input-wrap">
+                <input type="email" id="regEmail" class="no-toggle" placeholder="example@gmail.com" required />
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="regPass">รหัสผ่าน (Password)</label>
+              <div class="input-wrap">
+                <input type="password" id="regPass" placeholder="อย่างน้อย 6 ตัวอักษร" required />
+                <button type="button" class="toggle-pass" onclick="togglePass('regPass', this)">แสดง</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="registerBtn">ยืนยันสมัครบัญชี</button>
+          </form>
+        </div>
+
+        <div id="statusBox" class="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="portalSection" class="portal-app">
+    <header class="top-navbar">
+      <div class="nav-left">
+        <div class="nav-brand">ADMIN PORTAL</div>
+        <nav class="nav-links">
+          <button type="button" class="nav-item active" id="navHome" onclick="switchPage('home')">หน้าหลัก</button>
+          <button type="button" class="nav-item" id="navShareUi" onclick="switchPage('shareUi')">แจก UI</button>
+          <button type="button" class="nav-item" id="navUi" onclick="switchPage('ui')">UI</button>
+        </nav>
+      </div>
+
+      <div class="nav-right">
+        <span class="user-pill" id="navUserBadge">ผู้ใช้งาน</span>
+        <button type="button" class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>
+      </div>
+    </header>
+
+    <main class="main-stage">
+      <section id="pageHome" class="page-view active">
+        <div class="blank-workspace">
+          <h2>หน้าหลัก</h2>
+          <p>พื้นที่ว่างสำหรับเพิ่มเนื้อหาหลักในภายหลัง</p>
+        </div>
+      </section>
+
+      <section id="pageShareUi" class="page-view">
+        <div class="blank-workspace">
+          <h2>แจก UI</h2>
+          <p>ยังไม่ได้ลงข้อมูลแจก UI — พื้นที่พร้อมสำหรับวางสคริปต์และตัวอย่าง UI</p>
+        </div>
+      </section>
+
+      <section id="pageUi" class="page-view">
+        <div class="blank-workspace">
+          <h2>UI</h2>
+          <p>พื้นที่ว่างสำหรับพัฒนาและจัดการหน้า UI</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const DEFAULT_BG = 'url("https://t4.ftcdn.net/jpg/08/14/54/47/360_F_814544778_ptfBgf3ULDF4yG234RMkf5dAGQwQjlDD.jpg")';
+    const BG_STORAGE_KEY = "admin_portal_bg_v2";
+    const SESSION_STORAGE_KEY = "admin_portal_user_session";
+
+    function applyCustomBackground(imageUrl) {
+      if (!imageUrl) return;
+      document.documentElement.style.setProperty("--custom-bg-url", `url("${imageUrl}")`);
+      try {
+        localStorage.setItem(BG_STORAGE_KEY, imageUrl);
+      } catch (e) {
+        alert("รูปภาพมีขนาดใหญ่เกินกว่าจะบันทึกในเบราว์เซอร์ แนะนำให้ใช้ลิงก์ URL แทนครับ");
+      }
+    }
+
+    function changeBgByUrl() {
+      const url = prompt("วางลิงก์รูปภาพใหม่ (ขึ้นต้นด้วย https://):");
+      if (url && url.trim().startsWith("http")) {
+        applyCustomBackground(url.trim());
+      } else if (url) {
+        alert("กรุณาวางลิงก์รูปภาพที่ขึ้นต้นด้วย http:// หรือ https:// ครับ");
+      }
+    }
+
+    function changeBgByFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        applyCustomBackground(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetBg() {
+      document.documentElement.style.setProperty("--custom-bg-url", DEFAULT_BG);
+      try {
+        localStorage.removeItem(BG_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    (function loadSavedBg() {
+      try {
+        const saved = localStorage.getItem(BG_STORAGE_KEY);
+        if (saved) applyCustomBackground(saved);
+      } catch (e) {}
+    })();
+
+    function setStatus(type, message) {
+      const statusBox = document.getElementById("statusBox");
+      if (!message) {
+        statusBox.className = "status";
+        statusBox.textContent = "";
+        return;
+      }
+      statusBox.className = "status " + type;
+      statusBox.textContent = message;
+    }
+
+    function switchAuthTab(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("tabLogin").classList.toggle("active", isLogin);
+      document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+      document.getElementById("loginFormWrap").style.display = isLogin ? "block" : "none";
+      document.getElementById("registerFormWrap").style.display = isLogin ? "none" : "block";
+      setStatus("", "");
+    }
+
+    function togglePass(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "ซ่อน";
+      } else {
+        input.type = "password";
+        btn.textContent = "แสดง";
+      }
+    }
+
+    function enterPortal(userData) {
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(userData));
+      } catch (e) {}
+
+      document.getElementById("authSection").style.display = "none";
+      document.getElementById("portalSection").style.display = "flex";
+      document.getElementById("navUserBadge").textContent = `${userData.name} (${userData.role})`;
+      switchPage("home");
+    }
+
+    function switchPage(pageKey) {
+      const map = {
+        home: { nav: "navHome", page: "pageHome" },
+        shareUi: { nav: "navShareUi", page: "pageShareUi" },
+        ui: { nav: "navUi", page: "pageUi" }
+      };
+
+      Object.keys(map).forEach((key) => {
+        document.getElementById(map[key].nav).classList.toggle("active", key === pageKey);
+        document.getElementById(map[key].page).classList.toggle("active", key === pageKey);
+      });
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      const username = document.getElementById("loginUser").value;
+      const password = document.getElementById("loginPass").value;
+      const btn = document.getElementById("loginBtn");
+
+      btn.disabled = true;
+      btn.textContent = "กำลังตรวจสอบ...";
+      setStatus("", "");
+
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        }).then((r) => r.json());
+
+        btn.disabled = false;
+        btn.textContent = "เข้าสู่ระบบ";
+
+        if (res && res.success) {
+          enterPortal(res.userData);
+        } else {
+          setStatus("error", (res && res.message) || "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "เข้าสู่ระบบ";
+        setStatus("error", "เกิดข้อผิดพลาดในการเชื่อมต่อ: " + err.message);
+      }
+    }
+
+    async function handleRegister(event) {
+      event.preventDefault();
+      const username = document.getElementById("regUser").value;
+      const email = document.getElementById("regEmail").value;
+      const password = document.getElementById("regPass").value;
+      const btn = document.getElementById("registerBtn");
+
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึกบัญชี...";
+      setStatus("", "");
+
+      try {
+        const res = await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, email, password })
+        }).then((r) => r.json());
+
+        btn.disabled = false;
+        btn.textContent = "ยืนยันสมัครบัญชี";
+
+        if (res && res.success) {
+          enterPortal(res.userData);
+        } else {
+          setStatus("error", (res && res.message) || "สมัครบัญชีไม่สำเร็จ");
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "ยืนยันสมัครบัญชี";
+        setStatus("error", "เกิดข้อผิดพลาดในการบันทึก: " + err.message);
+      }
+    }
+
+    function handleLogout() {
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (e) {}
+
+      document.getElementById("loginForm").reset();
+      document.getElementById("registerForm").reset();
+      document.getElementById("portalSection").style.display = "none";
+      document.getElementById("authSection").style.display = "flex";
+      setStatus("", "");
+      switchAuthTab("login");
+    }
+
+    window.addEventListener("load", function () {
+      try {
+        const savedUser = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (savedUser) {
+          const parsed = JSON.parse(savedUser);
+          if (parsed && parsed.name) {
+            enterPortal(parsed);
+          }
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
